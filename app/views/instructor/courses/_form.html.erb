@@ -1,0 +1,22 @@
+<%= form_with model: [:instructor, course] do |f| %>
+  <%= render "shared/errors", record: course %>
+  <div class="mb-3">
+    <%= f.label :code, class: "form-label" %>
+    <%= f.text_field :code, class: "form-control", maxlength: 6, required: true, placeholder: "CS101" %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", maxlength: 50, required: true %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :semester, class: "form-label" %>
+    <%= f.text_field :semester, class: "form-control", maxlength: 10, required: true, placeholder: "Fall 2026" %>
+    <div class="form-text">Use Spr, Sum, Fall or Win followed by the year, for example "Fall 2026".</div>
+  </div>
+  <div class="mb-3">
+    <%= f.label :catalog_data, "Catalog data (optional)", class: "form-label" %>
+    <%= f.text_area :catalog_data, class: "form-control", rows: 4, maxlength: 500 %>
+  </div>
+  <%= f.submit class: "btn btn-primary" %>
+  <%= link_to "Cancel", instructor_courses_path, class: "btn btn-link" %>
+<% end %>

@@ -1,0 +1,14 @@
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <%= link_to "Gradebook", welcome_path, class: "navbar-brand" %>
+    <span class="navbar-text d-flex align-items-center gap-1">
+      <% if current_user %>
+        Logged as <%= current_user.role %>: <%= current_user.name %> <%= current_user.surname %>,
+        <%= button_to "click here to logout", logout_path, method: :delete,
+              class: "btn btn-link p-0 align-baseline", form: { class: "d-inline" } %>
+      <% else %>
+        Not logged in.
+      <% end %>
+    </span>
+  </div>
+</nav>

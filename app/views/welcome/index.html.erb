@@ -1,0 +1,95 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Courses (last five semesters)</h1>
+  <% if logged_in? %>
+    <%= link_to "Go to my main page", home_path_for(current_user), class: "btn btn-primary" %>
+  <% else %>
+    <%= link_to "Log in", login_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="mb-3 col-md-3">
+  <label for="semester-filter" class="form-label">Semester</label>
+  <select id="semester-filter" class="form-select">
+    <option value="">All semesters</option>
+    <% @semesters.each do |semester| %>
+      <option value="<%= semester %>"><%= semester %></option>
+    <% end %>
+  </select>
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr><th>Code</th><th>Name</th><th>Semester</th><th>Enrolled students</th><th></th><th></th></tr>
+  </thead>
+  <tbody id="courses-body">
+    <% @courses.each do |course| %>
+      <tr data-semester="<%= course.semester %>">
+        <td><%= course.code %></td>
+        <td><%= course.name %></td>
+        <td><%= course.semester %></td>
+        <td><%= course.enrollments.size %></td>
+        <td><%= link_to "Class roster", instructor_course_enrollments_path(course) %></td>
+        <td>
+          <a href="#" class="stats-link"
+             data-url="<%= course_statistics_path(course) %>"
+             data-course-title="<%= course.code %> <%= course.name %>">Statistics</a>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="modal fade" id="stats-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="stats-title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="stats-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var filter = document.getElementById("semester-filter");
+    var rows = document.querySelectorAll("#courses-body tr");
+    filter.addEventListener("change", function () {
+      rows.forEach(function (row) {
+        row.style.display = (!filter.value || row.dataset.semester === filter.value) ? "" : "none";
+      });
+    });
+
+    var modal = new bootstrap.Modal(document.getElementById("stats-modal"));
+    var body = document.getElementById("stats-body");
+
+    document.querySelectorAll(".stats-link").forEach(function (link) {
+      link.addEventListener("click", async function (event) {
+        event.preventDefault();
+        document.getElementById("stats-title").textContent = link.dataset.courseTitle;
+        body.textContent = "Loading...";
+        modal.show();
+        try {
+          var response = await fetch(link.dataset.url, { headers: { Accept: "application/json" } });
+          if (!response.ok) throw new Error("bad response");
+          var s = await response.json();
+          if (s.count === 0) {
+            body.textContent = "No grades have been entered for this course yet.";
+          } else {
+            body.innerHTML =
+              "<table class='table mb-0'><tbody>" +
+              "<tr><th>Count</th><td>" + s.count + "</td></tr>" +
+              "<tr><th>Minimum</th><td>" + s.min + "</td></tr>" +
+              "<tr><th>Maximum</th><td>" + s.max + "</td></tr>" +
+              "<tr><th>Mean</th><td>" + s.mean + "</td></tr>" +
+              "<tr><th>Standard deviation</th><td>" + s.std_dev + "</td></tr>" +
+              "</tbody></table>";
+          }
+        } catch (error) {
+          body.textContent = "Could not load the statistics. Please try again.";
+        }
+      });
+    });
+  })();
+</script>

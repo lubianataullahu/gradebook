@@ -1,0 +1,21 @@
+<h1>My courses</h1>
+<table class="table table-striped">
+  <thead><tr><th>Course</th><th>Semester</th><th>Overall grade</th><th></th></tr></thead>
+  <tbody>
+    <% @enrollments.each do |enrollment| %>
+      <tr>
+        <td><%= enrollment.course.code %> <%= enrollment.course.name %></td>
+        <td><%= enrollment.course.semester %></td>
+        <td>
+          <%= enrollment.overall_grade %>
+          <%= content_tag(:span, "(in progress)", class: "text-muted") unless enrollment.fully_graded? %>
+        </td>
+        <td><%= link_to "View grades", student_enrollment_path(enrollment) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<% if @enrollments.empty? %>
+  <p>You are not registered in any course yet.</p>
+<% end %>
+<%= link_to "Back to welcome page", welcome_path %>

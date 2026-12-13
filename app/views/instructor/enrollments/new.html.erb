@@ -1,0 +1,11 @@
+<h1>Add a student to <%= @course.code %></h1>
+<%= form_with model: [:instructor, @course, @enrollment] do |f| %>
+  <%= render "shared/errors", record: @enrollment %>
+  <div class="mb-3 col-md-5">
+    <%= f.label :user_id, "Student", class: "form-label" %>
+    <%= f.collection_select :user_id, @available_students, :id, :full_name,
+          { prompt: "Choose a student" }, { class: "form-select", required: true } %>
+  </div>
+  <%= f.submit "Add student", class: "btn btn-primary" %>
+  <%= link_to "Cancel", instructor_course_enrollments_path(@course), class: "btn btn-link" %>
+<% end %>

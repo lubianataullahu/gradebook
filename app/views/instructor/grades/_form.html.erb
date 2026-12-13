@@ -1,0 +1,18 @@
+<%= form_with model: [:instructor, @course, @enrollment, @grade] do |f| %>
+  <%= render "shared/errors", record: @grade %>
+  <% if @grade.new_record? %>
+    <div class="mb-3 col-md-5">
+      <%= f.label :assessment_item_id, "Assessment item", class: "form-label" %>
+      <%= f.collection_select :assessment_item_id, @available_items, :id, :title,
+            { prompt: "Choose an item" }, { class: "form-select", required: true } %>
+    </div>
+  <% else %>
+    <p><strong>Assessment item:</strong> <%= @grade.assessment_item.title %></p>
+  <% end %>
+  <div class="mb-3 col-md-3">
+    <%= f.label :value, "Grade (0 to 120)", class: "form-label" %>
+    <%= f.number_field :value, class: "form-control", min: 0, max: 120, step: 1, required: true %>
+  </div>
+  <%= f.submit class: "btn btn-primary" %>
+  <%= link_to "Cancel", instructor_course_enrollment_grades_path(@course, @enrollment), class: "btn btn-link" %>
+<% end %>

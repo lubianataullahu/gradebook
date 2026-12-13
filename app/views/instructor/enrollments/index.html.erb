@@ -1,0 +1,23 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Class roster: <%= @course.code %> <%= @course.name %> (<%= @course.semester %>)</h1>
+  <%= link_to "Add student", new_instructor_course_enrollment_path(@course), class: "btn btn-primary" %>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Email</th><th>Overall grade</th><th></th></tr></thead>
+  <tbody>
+    <% @enrollments.each do |enrollment| %>
+      <tr>
+        <td><%= enrollment.user.full_name %></td>
+        <td><%= enrollment.user.email %></td>
+        <td><%= enrollment.overall_grade %></td>
+        <td class="text-end">
+          <%= link_to "Grades", instructor_course_enrollment_grades_path(@course, enrollment), class: "btn btn-sm btn-outline-primary" %>
+          <%= button_to "Remove", instructor_course_enrollment_path(@course, enrollment), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                form: { class: "d-inline", data: { turbo_confirm: "Remove this student and their grades from the course?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= link_to "Back to course", instructor_course_path(@course) %>

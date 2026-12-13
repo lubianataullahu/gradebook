@@ -1,0 +1,24 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Grades: <%= @enrollment.user.full_name %> in <%= @course.code %> (<%= @course.semester %>)</h1>
+  <%= link_to "Add grade", new_instructor_course_enrollment_grade_path(@course, @enrollment), class: "btn btn-primary" %>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Assessment item</th><th>Weight</th><th>Grade</th><th></th></tr></thead>
+  <tbody>
+    <% @grades.each do |grade| %>
+      <tr>
+        <td><%= grade.assessment_item.title %></td>
+        <td><%= percent(grade.assessment_item.weight) %></td>
+        <td><%= grade.value %></td>
+        <td class="text-end">
+          <%= link_to "Edit", edit_instructor_course_enrollment_grade_path(@course, @enrollment, grade), class: "btn btn-sm btn-outline-secondary" %>
+          <%= button_to "Delete", instructor_course_enrollment_grade_path(@course, @enrollment, grade), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                form: { class: "d-inline", data: { turbo_confirm: "Delete this grade?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot><tr><th colspan="2">Overall grade</th><th colspan="2"><%= @enrollment.overall_grade %></th></tr></tfoot>
+</table>
+<%= link_to "Back to class roster", instructor_course_enrollments_path(@course) %>

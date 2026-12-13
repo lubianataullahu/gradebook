@@ -1,0 +1,43 @@
+<h1><%= @course.code %> <%= @course.name %></h1>
+<p class="text-muted"><%= @course.semester %></p>
+<% if @course.catalog_data.present? %>
+  <p><%= @course.catalog_data %></p>
+<% end %>
+
+<p>
+  <%= link_to "Students registered in this course (#{@course.enrollments.count})",
+        instructor_course_enrollments_path(@course), class: "btn btn-outline-primary" %>
+  <%= link_to "Edit course", edit_instructor_course_path(@course), class: "btn btn-outline-secondary" %>
+</p>
+
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <h4>Assessment items</h4>
+  <%= link_to "Add assessment item", new_instructor_course_assessment_item_path(@course), class: "btn btn-primary btn-sm" %>
+</div>
+
+<% unless @course.weights_complete? %>
+  <div class="alert alert-warning mt-3">
+    The weights currently add up to <%= percent(@course.total_weight) %>. They should add up to 100%.
+  </div>
+<% end %>
+
+<table class="table">
+  <thead><tr><th>Title</th><th>Weight</th><th></th></tr></thead>
+  <tbody>
+    <% @course.assessment_items.each do |item| %>
+      <tr>
+        <td><%= item.title %></td>
+        <td><%= percent(item.weight) %></td>
+        <td class="text-end">
+          <%= link_to "Edit", edit_instructor_course_assessment_item_path(@course, item), class: "btn btn-sm btn-outline-secondary" %>
+          <%= button_to "Delete", instructor_course_assessment_item_path(@course, item), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                form: { class: "d-inline", data: { turbo_confirm: "Delete this assessment item and its grades?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+  <tfoot><tr><th>Total</th><th colspan="2"><%= percent(@course.total_weight) %></th></tr></tfoot>
+</table>
+
+<%= link_to "Back to courses", instructor_courses_path %>
